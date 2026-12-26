@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tools.view6538.com/sitemap.xml
