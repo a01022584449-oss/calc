@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부동산 중개보수(복비) 계산기 — 매매·전세·월세 상한요율과 부가세</title>
+<meta name="description" content="부동산 중개보수(복비) 계산기. 매매·전세·월세 거래금액과 중개업소 과세유형만 넣으면 주택 중개보수 법정 상한요율·한도액과 부가세(일반과세 10%, 간이과세 약 4%)를 뺀 최대 중개보수를 계산합니다. 월세 환산보증금(×100, 5천만 원 미만 ×70) 자동 계산.">
+<link rel="canonical" href="https://tools.view6538.com/brokerage-fee-calculator.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6509151612765381" crossorigin="anonymous"></script>
+<style>
+:root{--c:#1a56db;--g:#0e9f6e;--o:#c2410c;--ink:#1f2937;--sub:#4b5563;--line:#e5e7eb;--soft:#f5f8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:17px;line-height:1.7;color:var(--ink);background:#fafbfc;word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:12px 16px 16px}
+header.site{max-width:720px;margin:0 auto;padding:10px 16px 0;font-size:15px}
+header.site a{color:var(--sub);text-decoration:none}
+h1{font-size:23px;line-height:1.35;margin:6px 0 4px}
+h2{font-size:21px;margin:28px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+label{display:block;font-weight:700;margin:6px 0 2px;font-size:16px}
+label small{font-weight:400;font-size:14px;color:var(--sub)}
+input,select{width:100%;font-size:18px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink);min-height:46px}
+input{text-align:right}
+select{text-align:left}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.go{width:100%;font-size:19px;font-weight:800;border:0;border-radius:12px;padding:12px;min-height:52px;background:var(--c);color:#fff;margin-top:10px;cursor:pointer}
+.ex{background:none;border:0;color:var(--c);font-size:16px;font-weight:700;padding:8px 0 0;cursor:pointer;text-decoration:underline;text-align:left}
+.hide{display:none}
+.hero{background:var(--g);color:#fff;border-radius:14px;padding:16px;margin:0 0 12px}
+.hero.o{background:var(--o)}.hero.same{background:#475569}
+.hero small{display:block;font-size:16px}
+.hero strong{display:block;font-size:30px;line-height:1.3}
+.hero span{display:block;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:left;vertical-align:top}
+th{font-size:15px;color:var(--sub);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap;font-weight:800}
+.note{font-size:16px;color:var(--sub)}
+.warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;font-size:16px;margin:0 0 14px}
+.info{background:var(--soft);border:1px solid #c7d7fe;border-radius:12px;padding:12px 14px;font-size:16px;margin:0 0 14px}
+.lines{margin:0 0 14px;padding-left:20px}
+.lines li{margin:4px 0}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.card details{margin:10px 0 0;background:var(--soft)}
+summary{font-weight:800;cursor:pointer}
+footer{max-width:720px;margin:0 auto;padding:20px 16px 40px;font-size:15px;color:var(--sub)}
+a{color:var(--c)}
+.err{color:#b91c1c;font-weight:700;margin-top:8px}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:6px;padding:0 6px;margin-left:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0 2px}
+.seg button{font-size:17px;font-weight:800;padding:8px 6px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:var(--ink);min-height:46px;cursor:pointer}
+.seg button.on{background:var(--c);border-color:var(--c);color:#fff}
+</style>
+</head>
+<body>
+<header class="site"><a href="./">← 생활 계산기 모음</a></header>
+<main>
+<h1>부동산 중개보수(복비) 계산기</h1>
+<p class="note" style="margin:0 0 8px">매매 · 전세 · 월세 환산보증금 · 부가세 별도/포함 · 기준일 2026-12-30</p>
+
+<div class="card" id="calc">
+ <label for="type">거래 유형</label>
+ <input type="hidden" id="type" value="sale">
+ <div class="seg" role="group" aria-label="거래 유형">
+  <button type="button" data-type="sale" class="on">매매</button>
+  <button type="button" data-type="lease">전세</button>
+  <button type="button" data-type="monthly">월세</button>
+ </div>
+
+ <div id="boxAmount">
+  <label for="amount" id="amountLbl">매매가격(원)</label>
+  <input id="amount" inputmode="numeric" autocomplete="off" placeholder="예: 500,000,000">
+ </div>
+ <div id="boxMonthly" class="hide">
+  <div class="row2">
+   <div><label for="dep">보증금(원)</label><input id="dep" inputmode="numeric" autocomplete="off" placeholder="예: 10,000,000"></div>
+   <div><label for="rent">월세(원)</label><input id="rent" inputmode="numeric" autocomplete="off" placeholder="예: 500,000"></div>
+  </div>
+ </div>
+
+ <label for="vat">중개업소 과세유형</label>
+ <select id="vat">
+  <option value="general">일반과세자 — 부가가치세 10% 별도</option>
+  <option value="simple">간이과세자 — 부가가치세 약 4% 별도</option>
+  <option value="exempt">간이과세자 납부면제(연 매출 4,800만 원 미만) — 부가세 없음</option>
+  <option value="incl">부가세 포함 금액으로 협의 — 별도 없음</option>
+ </select>
+
+ <details id="more">
+  <summary>상세: 대상(주택·오피스텔·상가), 협의요율 직접 입력</summary>
+  <label for="asset">중개 대상</label>
+  <select id="asset">
+   <option value="house">주택(아파트·빌라·다세대·단독주택)</option>
+   <option value="officetel">오피스텔 (전용 85㎡ 이하 + 전용입식 부엌·화장실·목욕시설)</option>
+   <option value="other">주택 외 (상가·토지·요건 못 갖춘 오피스텔)</option>
+  </select>
+  <label for="rate">협의요율(%, 비우면 법정 상한요율)<br><small>상한요율 이하에서 중개사와 협의한 요율. 예: 상한 0.4%인데 0.3%로 합의 → 0.3 입력</small></label>
+  <input id="rate" inputmode="decimal" autocomplete="off" placeholder="예: 0.3">
+ </details>
+
+ <button type="button" class="go" id="go">중개보수 계산하기</button>
+ <button type="button" class="ex" id="ex">예시 넣기: 매매 5억 원 · 일반과세</button>
+ <div class="err" id="err" role="alert"></div>
+</div>
+
+<div id="res" class="hide" aria-live="polite">
+ <div class="hero" id="hero"><small id="hLbl">한쪽(의뢰인 1명)이 낼 수 있는 최대 중개보수</small><strong id="hMain">-</strong><span id="hSub"></span></div>
+ <div class="warn" id="warn" style="display:none"></div>
+ <div class="card">
+  <table>
+   <tbody>
+    <tr><td>거래금액 <span class="note" id="amtTag"></span></td><td class="n" id="oAmount"></td></tr>
+    <tr><td>적용 구간</td><td class="n" id="oBand"></td></tr>
+    <tr><td>법정 상한요율</td><td class="n" id="oRate"></td></tr>
+    <tr><td>한도액</td><td class="n" id="oCap"></td></tr>
+    <tr><td>중개보수 상한 (부가세 별도)</td><td class="n" id="oFee"></td></tr>
+    <tr><td>적용 요율</td><td class="n" id="oApplied"></td></tr>
+    <tr><td>부가가치세</td><td class="n" id="oVat"></td></tr>
+    <tr><td>총액 (부가세 포함)</td><td class="n" id="oTotal"></td></tr>
+   </tbody>
+  </table>
+  <p class="note" id="vatNote" style="margin:8px 0 0"></p>
+ </div>
+ <div class="card" id="convCard">
+  <table>
+   <thead><tr><th>월세 환산보증금 계산 과정</th><th class="n">값</th></tr></thead>
+   <tbody>
+    <tr><td>보증금 + 월세 × 100</td><td class="n" id="c100"></td></tr>
+    <tr><td>5천만 원 미만 여부</td><td class="n" id="cUnder"></td></tr>
+    <tr><td>최종 거래금액(환산보증금)</td><td class="n" id="cFinal"></td></tr>
+   </tbody>
+  </table>
+  <p class="note" id="cNote" style="margin:8px 0 0"></p>
+ </div>
+ <p class="note" id="footNote" style="margin:0 0 14px"></p>
+</div>
+
+<div class="cad" data-cad="1" style="clear:both;margin:32px auto;text-align:center;min-height:100px;max-width:100%;overflow:hidden"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6509151612765381" data-ad-slot="6939747476" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+<h2>이렇게 계산해요</h2>
+<div class="card">
+<ul class="lines" style="margin:0">
+ <li><b>중개보수 상한</b> = 거래금액 × 상한요율. 한도액이 있는 구간은 한도액을 넘을 수 없어요.</li>
+ <li><b>월세</b>는 보증금 + (월세 × 100)을 거래금액으로 봐요. 그 합이 5천만 원 미만이면 보증금 + (월세 × 70)으로 다시 계산해요.</li>
+ <li>상한요율은 <b>중개의뢰인 양쪽(집주인·세입자, 매도인·매수인) 각각</b>에게서 받을 수 있는 한도예요. 한 사람이 내는 금액 기준으로 계산했어요.</li>
+ <li>실제 중개보수는 상한요율과 한도액 안에서 <b>중개의뢰인과 개업공인중개사가 협의</b>해 정해요.</li>
+</ul>
+</div>
+
+<div class="cad" data-cad="2" style="clear:both;margin:32px auto;text-align:center;min-height:100px;max-width:100%;overflow:hidden"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6509151612765381" data-ad-slot="6939747476" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+<h2>중개보수 상한요율표 (주택)</h2>
+<div class="card">
+<table>
+ <thead><tr><th>거래금액</th><th class="n">매매·교환</th><th class="n">임대차(전세·월세)</th><th class="n">한도액</th></tr></thead>
+ <tbody>
+  <tr><td>5천만 원 미만</td><td class="n">0.6%</td><td class="n">0.5%</td><td class="n">25만 / 20만</td></tr>
+  <tr><td>5천만 ~ 1억 원 미만</td><td class="n">0.5%</td><td class="n">0.4%</td><td class="n">80만 / 30만</td></tr>
+  <tr><td>1억 ~ 2억 원 미만</td><td class="n">0.5%</td><td class="n">0.3%</td><td class="n">80만 / 없음</td></tr>
+  <tr><td>2억 ~ 6억 원 미만</td><td class="n">0.4%</td><td class="n">0.3%</td><td class="n">없음</td></tr>
+  <tr><td>6억 ~ 9억 원 미만</td><td class="n">0.4%</td><td class="n">0.4%</td><td class="n">없음</td></tr>
+  <tr><td>9억 ~ 12억 원 미만</td><td class="n">0.5%</td><td class="n">0.4%</td><td class="n">없음</td></tr>
+  <tr><td>12억 ~ 15억 원 미만</td><td class="n">0.6%</td><td class="n">0.5%</td><td class="n">없음</td></tr>
+  <tr><td>15억 원 이상</td><td class="n">0.7%</td><td class="n">0.6%</td><td class="n">없음</td></tr>
+ </tbody>
+</table>
+<p class="note" style="margin:8px 0 0">한도액 표시가 두 개인 칸은 매매·교환 / 임대차 순서예요. 오피스텔(전용 85㎡ 이하·요건 충족)은 매매 0.5%·임대차 0.4%, 상가·토지 등 그 외는 0.9% 이내에서 협의해요.</p>
+</div>
+
+<div class="cad" data-cad="3" style="clear:both;margin:32px auto;text-align:center;min-height:100px;max-width:100%;overflow:hidden"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6509151612765381" data-ad-slot="6939747476" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+<h2>부가가치세는 누가 내나요?</h2>
+<div class="card">
+<ul class="lines">
+ <li><b>일반과세자</b>는 중개보수에 부가가치세 10%를 별도로 청구할 수 있어요. 중개보수가 90만 원이면 부가세 9만 원을 더해 99만 원이에요.</li>
+ <li><b>간이과세자</b>는 공급대가 × 업종 부가가치율 40% × 세율 10%로 계산해 <b>약 4%</b> 수준이에요. 일반과세자처럼 10%를 그대로 받으면 초과 보수 문제가 될 수 있어요.</li>
+ <li>해당 과세기간 공급대가가 <b>4,800만 원 미만</b>인 간이과세자는 부가세 납부의무가 면제돼요.</li>
+ <li>부가세를 따로 받더라도 <b>부가세를 뺀 중개보수</b>가 법정 상한 안이어야 해요.</li>
+</ul>
+</div>
+
+<div class="cad" data-cad="4" style="clear:both;margin:32px auto;text-align:center;min-height:100px;max-width:100%;overflow:hidden"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6509151612765381" data-ad-slot="6939747476" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+<h2>자주 묻는 질문</h2>
+<details><summary>복비를 무조건 상한요율대로 내야 하나요?</summary><p>아니요. 상한요율과 한도액은 최대 한도예요. 실제 중개보수는 그 안에서 중개의뢰인과 개업공인중개사가 협의해 정해요. 협의요율을 정했다면 상세 칸에 넣어 계산해 보세요.</p></details>
+<details><summary>월세 복비는 어떻게 계산하나요?</summary><p>보증금 + (월세 × 100)을 거래금액으로 보고, 그 합이 5천만 원 미만이면 보증금 + (월세 × 70)으로 다시 계산해요. 예를 들어 보증금 500만 원·월세 40만 원이면 4,500만 원(5천만 원 미만)이라 500만 + 2,800만 = 3,300만 원이 거래금액이에요.</p></details>
+<details><summary>서울과 대구 요율이 다른가요?</summary><p>주택 중개보수 상한요율은 시·도 조례가 정해요. 다만 시·도 조례는 공인중개사법 시행규칙 별표 1의 범위 안에서 정하도록 되어 있고, 대구광역시 조례 별표도 별표 1과 같은 요율이에요.</p></details>
+<details><summary>중개보수는 언제 내나요?</summary><p>중개사와 약정한 날에 내는 것이 원칙이고, 약정이 없으면 중개대상물의 거래대금 지급이 완료되는 날에 지급해요(공인중개사법 시행령 제27조의2).</p></details>
+<details><summary>상가나 오피스텔도 같은 요율인가요?</summary><p>아니요. 전용면적 85㎡ 이하이면서 전용입식 부엌, 전용수세식 화장실, 목욕시설을 모두 갖춘 오피스텔은 매매 0.5%·임대차 0.4%예요. 상가·토지 등 그 밖의 중개대상물은 0.9% 이내에서 협의해요.</p></details>
+
+<h2>계산 기준과 근거</h2>
+<div class="card note">
+<ul class="lines">
+ <li>주택 중개보수 상한요율·한도액: <a href="https://www.law.go.kr/flDownload.do?bylClsCd=110201&amp;flSeq=141860807" rel="noopener">공인중개사법 시행규칙 별표 1</a>, <a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/666/2-1-1-25/parsed/content.view.html" rel="noopener">법제처 찾기 쉬운 생활법령 중개보수 산정</a></li>
+ <li>월세 환산보증금(×100, 5천만 원 미만 ×70): 공인중개사법 시행규칙 제20조 제5항 — <a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/666/2-1-1-25/parsed/content.view.html" rel="noopener">같은 안내</a></li>
+ <li>대구광역시 조례 별표(별표 1과 동일): <a href="https://nam.daegu.kr/index.do?menu_id=00000761" rel="noopener">대구광역시 남구청 부동산중개보수계산</a>, <a href="https://www.law.go.kr/%EC%9E%90%EC%B9%98%EB%B2%95%EA%B7%9C/%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C%EC%A3%BC%ED%83%9D%EC%A4%91%EA%B0%9C%EB%B3%B4%EC%88%98%EB%93%B1%EC%97%90%EA%B4%80%ED%95%9C%EC%A1%B0%EB%A1%80" rel="noopener">대구광역시 주택 중개보수 등에 관한 조례</a></li>
+ <li>부가가치세: <a href="https://www.law.go.kr/LSW/lsInfoR.do?efYd=20260102&amp;lsiSeq=276117" rel="noopener">부가가치세법 제61조·제63조·제69조</a> (간이과세 부가가치율 40%는 같은 법 시행령 제111조)</li>
+ <li>간이과세자 부가세 별도 청구 해석·판례: <a href="https://taxmk.kr/column/real-estate-agent-cash-receipt-vat/" rel="noopener">세무회계 문경 칼럼(2026-12-23 기준)</a> — 국토교통부 해석, 대법원 2023다290485</li>
+</ul>
+<p>기준일 2026-12-30. 계산 결과는 참고용이에요. 실제 중개보수는 중개의뢰인과 개업공인중개사가 협의해 정하고, 지자체 조례가 바뀌면 달라질 수 있어요. 입력값은 이 브라우저 안에서만 계산되고 어디에도 저장되지 않아요.</p>
+</div>
+</main>
+<footer><a href="./">생활 계산기 모음</a> · <a href="./jeonse-vs-rent.html">전세대출 vs 월세 비교 계산기</a> · <a href="./severance-tax-calculator.html">퇴직금·퇴직소득세 계산기</a> · <a href="./take-home-pay-2027.html">월급 실수령액 계산기</a></footer>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"복비를 무조건 상한요율대로 내야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 상한요율과 한도액은 최대 한도예요. 실제 중개보수는 그 안에서 중개의뢰인과 개업공인중개사가 협의해 정해요."}},
+{"@type":"Question","name":"월세 복비는 어떻게 계산하나요?","acceptedAnswer":{"@type":"Answer","text":"보증금 + (월세 × 100)을 거래금액으로 보고, 그 합이 5천만 원 미만이면 보증금 + (월세 × 70)으로 다시 계산해요."}},
+{"@type":"Question","name":"서울과 대구 요율이 다른가요?","acceptedAnswer":{"@type":"Answer","text":"주택 중개보수 상한요율은 시·도 조례가 정해요. 대구광역시 조례 별표도 공인중개사법 시행규칙 별표 1과 같은 요율이에요."}},
+{"@type":"Question","name":"중개보수는 언제 내나요?","acceptedAnswer":{"@type":"Answer","text":"중개사와 약정한 날에 내는 것이 원칙이고, 약정이 없으면 거래대금 지급이 완료되는 날에 지급해요."}},
+{"@type":"Question","name":"상가나 오피스텔도 같은 요율인가요?","acceptedAnswer":{"@type":"Answer","text":"전용면적 85㎡ 이하이면서 전용입식 부엌·전용수세식 화장실·목욕시설을 갖춘 오피스텔은 매매 0.5%·임대차 0.4%, 상가·토지 등은 0.9% 이내에서 협의해요."}}]}
+</script>
+<script>
+var BRK=(function(){
+ var SALE=[[0,0.006,250000,"5천만 원 미만"],[50000000,0.005,800000,"5천만 원 이상 ~ 2억 원 미만"],[200000000,0.004,0,"2억 원 이상 ~ 9억 원 미만"],[900000000,0.005,0,"9억 원 이상 ~ 12억 원 미만"],[1200000000,0.006,0,"12억 원 이상 ~ 15억 원 미만"],[1500000000,0.007,0,"15억 원 이상"]];
+ var LEASE=[[0,0.005,200000,"5천만 원 미만"],[50000000,0.004,300000,"5천만 원 이상 ~ 1억 원 미만"],[100000000,0.003,0,"1억 원 이상 ~ 6억 원 미만"],[600000000,0.004,0,"6억 원 이상 ~ 12억 원 미만"],[1200000000,0.005,0,"12억 원 이상 ~ 15억 원 미만"],[1500000000,0.006,0,"15억 원 이상"]];
+ var VAT={general:10,simple:4,exempt:0,incl:0};
+ function band(table,amount){var r=table[0];for(var i=0;i<table.length;i++){if(amount>=table[i][0])r=table[i]}return r}
+ function calc(p){
+  var amt=p.amount,conv=null,basis='';
+  if(p.type==='monthly'){
+   var c100=p.dep+p.rent*100;
+   if(c100<50000000){amt=p.dep+p.rent*70;basis='70'}else{amt=c100;basis='100'}
+   conv={c100:c100,under:c100<50000000,final:amt,basis:basis};
+  }
+  var table,bandRow;
+  if(p.asset==='other'){table=null;bandRow=[0,0.009,0,'주택 외 (0.9% 이내 협의)']}
+  else if(p.asset==='officetel'){var r=p.type==='sale'?0.005:0.004;table=null;bandRow=[0,r,0,'오피스텔 (매매 0.5% · 임대차 0.4%)']}
+  else {table=p.type==='sale'?SALE:LEASE;bandRow=band(table,amt)}
+  var maxRate=bandRow[1],cap=bandRow[2]||0;
+  var applied=maxRate,agreed=false;
+  if(p.rate>0&&p.rate<maxRate*100-1e-9){applied=p.rate/100;agreed=true}
+  var rawFee=amt*applied;
+  var capped=cap>0&&rawFee>cap;
+  var fee=Math.floor(capped?cap:rawFee);
+  var vatPct=VAT[p.vat]||0;
+  var vat=vatPct?Math.round(fee*vatPct/100):0;
+  var total=fee+vat;
+  return {amount:amt,conv:conv,maxRate:maxRate,cap:cap,band:bandRow[3],applied:applied,agreed:agreed,rawFee:Math.floor(rawFee),capped:capped,fee:fee,vatPct:vatPct,vat:vat,total:total,asset:p.asset,type:p.type,vatKind:p.vat};
+ }
+ return {calc:calc,SALE:SALE,LEASE:LEASE};
+})();
+if(typeof module!=='undefined')module.exports=BRK;
+if(typeof document!=='undefined')(function(){
+ var $=function(i){return document.getElementById(i)};
+ function won(n){return (n<0?'-':'')+Math.abs(n).toLocaleString('ko-KR')+'원'}
+ function num(el){return parseInt(String(el.value).replace(/[^0-9]/g,''),10)||0}
+ function fmt(el){el.addEventListener('input',function(){var v=num(el);el.value=v?v.toLocaleString('ko-KR'):''})}
+ ['amount','dep','rent'].forEach(function(i){fmt($(i))});
+ function syncType(){
+  var t=$('type').value;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-type]'),function(b){b.className=b.getAttribute('data-type')===t?'on':''});
+  $('boxAmount').className=t==='monthly'?'hide':'';
+  $('boxMonthly').className=t==='monthly'?'':'hide';
+  if(t==='sale'){$('amountLbl').textContent='매매가격(원)';$('amount').placeholder='예: 500,000,000'}
+  if(t==='lease'){$('amountLbl').textContent='전세 보증금(원)';$('amount').placeholder='예: 300,000,000'}
+  if(t==='monthly'){$('amountLbl').textContent='거래금액(원)'}
+ }
+ Array.prototype.forEach.call(document.querySelectorAll('[data-type]'),function(b){b.onclick=function(){$('type').value=b.getAttribute('data-type');syncType()}});
+ syncType();
+ $('ex').onclick=function(){$('type').value='sale';syncType();$('amount').value='500,000,000';$('vat').value='general';$('asset').value='house';$('rate').value='';$('go').click()};
+ $('go').onclick=function(){
+  $('err').textContent='';
+  var t=$('type').value;
+  var p={type:t,amount:0,dep:0,rent:0,vat:$('vat').value,asset:$('asset').value,rate:0};
+  if(t==='monthly'){
+   p.dep=num($('dep'));p.rent=num($('rent'));
+   if(p.rent<10000){$('err').textContent='월세를 원 단위로 넣어 주세요(예: 500,000).';return}
+  }else{
+   p.amount=num($('amount'));
+   if(p.amount<1000000){$('err').textContent=(t==='sale'?'매매가격':'전세 보증금')+'을 원 단위로 넣어 주세요(예: 300,000,000).';return}
+  }
+  var rv=$('rate').value.replace(/[^0-9.]/g,'');
+  p.rate=rv?parseFloat(rv):0;
+  var r=BRK.calc(p);
+  if(p.rate>0&&p.rate>r.maxRate*100+1e-9){$('err').textContent='협의요율은 법정 상한요율('+(r.maxRate*100).toFixed(1)+'%)을 넘을 수 없어요.';return}
+  $('hMain').textContent=won(r.total);
+  $('hLbl').textContent='한쪽(의뢰인 1명)이 낼 수 있는 최대 중개보수'+(r.vat?' (부가세 포함)':'');
+  $('hSub').textContent='중개보수 '+won(r.fee)+(r.vat?' + 부가세 '+won(r.vat):' · 부가세 없음')+' · 양쪽이 내면 합계 '+won(r.total*2);
+  $('amtTag').textContent=t==='monthly'?'(환산보증금)':'';
+  $('oAmount').textContent=won(r.amount);
+  $('oBand').textContent=r.band;
+  $('oRate').textContent=(r.maxRate*100).toFixed(1)+'%';
+  $('oCap').textContent=r.cap?won(r.cap):'없음';
+  $('oFee').textContent=won(r.fee);
+  $('oApplied').textContent=(r.applied*100).toFixed(2).replace(/\.?0+$/,'')+'%'+(r.agreed?' (협의요율)':' (상한요율)');
+  $('oVat').textContent=r.vat?(r.vatPct+'% · '+won(r.vat)):'없음';
+  $('oTotal').textContent=won(r.total);
+  var vn='';
+  if(r.vatKind==='general')vn='일반과세자: 중개보수에 부가가치세 10%를 별도로 청구할 수 있어요. 부가세를 뺀 중개보수가 상한 이내여야 해요.';
+  else if(r.vatKind==='simple')vn='간이과세자: 부가세는 공급대가 × 부가가치율 40% × 10%로 공급대가의 약 4% 수준이에요. 일반과세자처럼 10%를 그대로 받으면 초과 보수 문제가 될 수 있어요.';
+  else if(r.vatKind==='exempt')vn='연 공급대가 4,800만 원 미만 간이과세자는 부가세 납부의무가 면제돼요.';
+  else vn='부가세 포함 금액으로 협의한 경우예요. 합계 금액 안에 부가세가 들어 있다고 봐요.';
+  $('vatNote').textContent=vn;
+  if(t==='monthly'){
+   $('convCard').style.display='';
+   $('c100').textContent=won(r.conv.c100);
+   $('cUnder').textContent=r.conv.under?'예 — ×70으로 다시 계산':(r.conv.c100<50000000?'예':'아니요 — ×100 그대로');
+   $('cFinal').textContent=won(r.conv.final);
+   $('cNote').textContent=r.conv.under?'보증금 + 월세×100 = '+won(r.conv.c100)+'이 5천만 원 미만이라, 보증금 + 월세×70 = '+won(r.conv.final)+'으로 다시 계산했어요.':'보증금 + 월세×100 = '+won(r.conv.c100)+'이 5천만 원 이상이라 그대로 거래금액으로 썼어요.';
+  }else{$('convCard').style.display='none'}
+  var w=[];
+  if(r.capped)w.push('거래금액 × 요율('+won(r.rawFee)+')이 한도액 '+won(r.cap)+'보다 커서 한도액으로 계산했어요.');
+  if(r.agreed)w.push('협의요율 '+(r.applied*100).toFixed(2).replace(/\.?0+$/,'')+'%를 적용했어요. 상한요율 '+(r.maxRate*100).toFixed(1)+'% 이내예요.');
+  if(r.asset==='officetel')w.push('오피스텔은 전용면적 85㎡ 이하이면서 전용입식 부엌·전용수세식 화장실·목욕시설을 모두 갖춘 경우에만 이 요율이 적용돼요.');
+  if(r.asset==='other')w.push('상가·토지 등 주택 외 중개대상물은 0.9% 이내에서 개업공인중개사가 정한 요율을 중개의뢰인과 협의해요.');
+  $('warn').style.display=w.length?'':'none';$('warn').innerHTML=w.join('<br>');
+  $('footNote').textContent='기준일 2026-12-30 · 공인중개사법 시행규칙 제20조·별표 1 · 중개보수는 중개의뢰인 양쪽에게서 각각 받을 수 있는 한도예요.';
+  $('res').classList.remove('hide');$('res').scrollIntoView({behavior:'smooth',block:'start'});
+ };
+})();
+</script>
+</body>
+</html>
