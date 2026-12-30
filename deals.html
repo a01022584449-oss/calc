@@ -212,7 +212,7 @@ a{color:inherit}
     <h1>리치온 특가·생활 허브</h1>
     <p class="sub">매일 골라 오는 실생활 특가 &amp; 무료 계산기</p>
     <div class="meta">
-      <span class="pill">업데이트 <b>2026.12.30</b></span>
+      <span class="pill">업데이트 <b id="dealUpdated">2026.12.30</b></span>
       <span class="pill">하루 4번 특가 갱신</span>
     </div>
   </div>
@@ -226,11 +226,11 @@ a{color:inherit}
       <span class="sec-num" aria-hidden="true">01</span>
       <div>
         <h2 id="deals-title">오늘의 특가 TOP 3</h2>
-        <p class="sec-sub">2026.12.30 확인 · 토스쇼핑 5천원 쿠폰 적용가</p>
+        <p class="sec-sub" id="dealSub">2026.12.30 확인 · 토스쇼핑 5천원 쿠폰 적용가</p>
       </div>
     </div>
 
-    <ol class="deals">
+    <ol class="deals" id="dealList">
       <li class="deal">
         <div class="deal-top">
           <span class="rank rank-1">TOP 1</span>
@@ -311,6 +311,10 @@ a{color:inherit}
     </div>
 
     <ul class="calc-list">
+      <li><a href="https://tools.view6538.com/jeonse-vs-rent.html" target="_blank" rel="noopener">
+        <span class="calc-name">전세대출 vs 월세 비교 계산기 <small>NEW</small></span>
+        <span class="calc-desc">한 달 주거비 차이·손익분기 월세·손익분기 대출금리</span>
+      </a></li>
       <li><a href="https://tools.view6538.com/car-tax-annual-payment.html" target="_blank" rel="noopener">
         <span class="calc-name">자동차세 연납 계산기 <small>2027</small></span>
         <span class="calc-desc">1월에 1년치를 미리 낼 때 얼마가 빠지는지 한 표로 비교</span>
@@ -372,5 +376,73 @@ a{color:inherit}
   </div>
 </footer>
 
+<script>
+/* 오늘의 특가: 구글시트 CSV(updated, rank, platform, name, price, discount, detail, url)로 갱신.
+   불러오기 실패·빈 데이터면 위 HTML 카드를 그대로 둔다. */
+(function(){
+  var CSV_URL='https://docs.google.com/spreadsheets/d/1boN405-hYOy1S4UjJNRXkIC6ucsPzvkwvMAPER3YBhI/gviz/tq?tqx=out:csv&sheet=%EC%8B%9C%ED%8A%B81';
+  var list=document.getElementById('dealList');
+  if(!list||!window.fetch)return;
+  function parseCSV(t){
+    var rows=[],row=[],f='',q=false,i,c;
+    for(i=0;i<t.length;i++){
+      c=t[i];
+      if(q){
+        if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}
+        else f+=c;
+      }else if(c==='"')q=true;
+      else if(c===','){row.push(f);f=''}
+      else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}
+      else if(c!=='\r')f+=c;
+    }
+    if(f!==''||row.length){row.push(f);rows.push(row)}
+    return rows;
+  }
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function safeUrl(u){try{var x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}}
+  function card(d,first){
+    var li=el('li','deal'),top=el('div','deal-top');
+    top.appendChild(el('span','rank'+(first?' rank-1':''),d.rank||''));
+    top.appendChild(el('span','deal-src',d.platform||''));
+    li.appendChild(top);
+    li.appendChild(el('h3','deal-name',d.name));
+    var pr=el('p','deal-price');pr.appendChild(el('strong',null,d.price));
+    if(d.discount)pr.appendChild(el('span','deal-pct',d.discount));
+    li.appendChild(pr);
+    if(d.detail)li.appendChild(el('p','deal-detail',d.detail));
+    var a=el('a','btn',(d.platform||'판매처')+'에서 이 가격 보기 ');
+    a.href=d.url;a.target='_blank';a.rel='noopener noreferrer nofollow sponsored';
+    var ar=el('span',null,'→');ar.setAttribute('aria-hidden','true');a.appendChild(ar);
+    li.appendChild(a);
+    return li;
+  }
+  var ctl=window.AbortController?new AbortController():null;
+  var timer=setTimeout(function(){if(ctl)ctl.abort()},8000);
+  fetch(CSV_URL,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){
+    if(!r.ok)throw new Error('http '+r.status);return r.text();
+  }).then(function(t){
+    clearTimeout(timer);
+    if(/^\s*</.test(t))throw new Error('not csv');
+    var rows=parseCSV(t),out=[],upd='';
+    rows.forEach(function(r,i){
+      r=r.map(function(v){return String(v).trim()});
+      if(i===0&&r[0].toLowerCase()==='updated')return;
+      var d={updated:r[0],rank:r[1],platform:r[2],name:r[3],price:r[4],discount:r[5],detail:r[6],url:safeUrl(r[7]||'')};
+      if(!d.name||!d.price||!d.url)return;
+      if(!upd&&d.updated)upd=d.updated;
+      out.push(d);
+    });
+    if(!out.length)return;
+    var frag=document.createDocumentFragment();
+    out.slice(0,10).forEach(function(d,i){frag.appendChild(card(d,i===0))});
+    list.innerHTML='';list.appendChild(frag);
+    if(upd){
+      var b=document.getElementById('dealUpdated'),s=document.getElementById('dealSub');
+      if(b)b.textContent=upd;
+      if(s){var rest=s.textContent.split(' 확인 · ')[1];s.textContent=upd+' 확인'+(rest?' · '+rest:'')}
+    }
+  }).catch(function(){clearTimeout(timer)});
+})();
+</script>
 </body>
 </html>
