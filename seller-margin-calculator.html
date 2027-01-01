@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>셀러 마진율 계산기 — 스마트스토어 vs 쿠팡 수수료·건당 순이익 비교</title>
+<meta name="description" content="셀러 마진율 계산기. 판매가·원가·택배·포장비·광고비만 넣으면 스마트스토어(등급별 Npay·유입별 판매수수료)와 쿠팡(카테고리 수수료·월 서비스이용료)의 건당 순이익, 마진율, 손익분기 판매가, 손익분기 ROAS를 나란히 비교합니다. 반품률·부가세 반영, 수수료율 직접 수정 가능.">
+<link rel="canonical" href="https://tools.view6538.com/seller-margin-calculator.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6509151612765381" crossorigin="anonymous"></script>
+<style>
+:root{--c:#1a56db;--g:#0e9f6e;--o:#c2410c;--ink:#1f2937;--sub:#4b5563;--line:#e5e7eb;--soft:#f5f8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:17px;line-height:1.7;color:var(--ink);background:#fafbfc;word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:12px 16px 16px}
+header.site{max-width:720px;margin:0 auto;padding:10px 16px 0;font-size:15px}
+header.site a{color:var(--sub);text-decoration:none}
+h1{font-size:23px;line-height:1.35;margin:6px 0 4px}
+h2{font-size:21px;margin:28px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.grp{font-size:15px;font-weight:800;margin:2px 0 0}
+.grp.s{color:var(--c)}.grp.c{color:var(--o)}
+label{display:block;font-weight:700;margin:6px 0 2px;font-size:16px}
+label small{font-weight:400;font-size:14px;color:var(--sub)}
+input,select{width:100%;font-size:18px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink);min-height:46px}
+input[inputmode=numeric],input[inputmode=decimal]{text-align:right}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.chips button{font-size:15px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:var(--ink);min-height:38px;cursor:pointer}
+.go{width:100%;font-size:19px;font-weight:800;border:0;border-radius:12px;padding:12px;min-height:52px;background:var(--c);color:#fff;margin-top:10px;cursor:pointer}
+.ex{background:none;border:0;color:var(--c);font-size:16px;font-weight:700;padding:8px 0 0;cursor:pointer;text-decoration:underline;text-align:left}
+.hide{display:none}
+.hero{background:var(--g);color:#fff;border-radius:14px;padding:16px;margin:0 0 12px}
+.hero.cp{background:var(--c)}.hero.same{background:#475569}
+.hero small{display:block;font-size:16px}
+.hero strong{display:block;font-size:30px;line-height:1.3}
+.hero span{display:block;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:left;vertical-align:top}
+th{font-size:15px;color:var(--sub);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap;font-weight:800}
+td small{display:block;font-weight:400;font-size:13px;color:var(--sub);line-height:1.4}
+.cmp td{padding-top:7px;padding-bottom:7px}
+.cmp .big{font-size:23px;font-weight:900}
+.cmp .big.win{color:var(--g)}
+.note{font-size:16px;color:var(--sub)}
+.warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;font-size:16px;margin:0 0 14px}
+.lines{margin:0 0 14px;padding-left:20px}
+.lines li{margin:4px 0}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px}
+summary{font-weight:800;cursor:pointer}
+summary .rate{font-weight:700;color:var(--c);font-size:15px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:700;margin:8px 0 2px;font-size:16px;line-height:1.5}
+.chk input{width:22px;height:22px;min-height:22px;margin:3px 0 0;flex:0 0 22px}
+.bar{display:flex;width:100%;height:26px;border-radius:8px;overflow:hidden;background:#e5e7eb;border:1px solid var(--line)}
+.bar i{display:block;height:100%;flex:0 0 auto}
+.legend{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:14px;color:var(--sub);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.legend b{display:inline-block;width:11px;height:11px;border-radius:3px}
+footer{max-width:720px;margin:0 auto;padding:20px 16px 40px;font-size:15px;color:var(--sub)}
+a{color:var(--c)}
+.err{color:#b91c1c;font-weight:700;margin-top:8px}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:6px;padding:0 6px;margin-left:4px}
+@media (max-width:480px){.cmp th,.cmp td{font-size:15px;padding:7px 2px}.cmp .big{font-size:20px}th,td{padding:8px 3px}table{font-size:16px}td small{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="site"><a href="./">← 생활 계산기 모음</a></header>
+<main>
+<h1>셀러 마진율 계산기</h1>
+<p class="note" style="margin:0 0 8px">스마트스토어 vs 쿠팡 건당 순이익 나란히 비교 · 수수료 프리셋 · 확인 기준일 2027-01-01</p>
+
+<div class="card" id="calc">
+ <div class="row2">
+  <div><label for="price">판매가(원)<br><small>쿠폰 할인 후 고객 결제가</small></label><input id="price" inputmode="numeric" autocomplete="off" value="29,900"></div>
+  <div><label for="cost">매입·제조 원가(원)</label><input id="cost" inputmode="numeric" autocomplete="off" value="12,000"></div>
+ </div>
+ <div class="row2">
+  <div><label for="ship">택배·포장비(원)<br><small>내가 내는 금액</small></label><input id="ship" inputmode="numeric" autocomplete="off" value="3,500"></div>
+  <div><label for="adMode">광고비 입력 방식</label><select id="adMode"><option value="fixed">건당 금액(원)</option><option value="roas">ROAS(%)로 계산</option></select></div>
+ </div>
+ <div class="row2">
+  <div id="adFixedWrap"><label for="adFixed">건당 광고비(원)</label><input id="adFixed" inputmode="numeric" autocomplete="off" value="2,000"></div>
+  <div id="roasWrap" class="hide"><label for="roas">광고 ROAS(%)<br><small>매출 ÷ 광고비 × 100</small></label><input id="roas" inputmode="decimal" autocomplete="off" value="400"></div>
+ </div>
+
+ <details id="ssDet">
+  <summary>스마트스토어 요율 <span class="rate" id="ssSum"></span></summary>
+  <div class="row2">
+   <div><label for="ssGrade">매출 등급(Npay 주문관리)</label>
+    <select id="ssGrade">
+     <option value="1.947">영세 · 1.947%</option>
+     <option value="2.563">중소1 · 2.563%</option>
+     <option value="2.728">중소2 · 2.728%</option>
+     <option value="3.003">중소3 · 3.003%</option>
+     <option value="3.63">일반 · 3.630%</option>
+    </select></div>
+   <div><label for="ssFlow">유입 경로(판매수수료)</label>
+    <select id="ssFlow">
+     <option value="naver">네이버 검색·쇼핑 유입 · 2.73%</option>
+     <option value="market">마케팅 링크·네이버 광고 · 0.91%</option>
+    </select></div>
+  </div>
+  <div class="row2">
+   <div><label for="ssSale">판매수수료율(%)</label><input id="ssSale" inputmode="decimal" autocomplete="off" value="3"></div>
+   <div><label for="ssNpay">Npay 주문관리 수수료율(%)</label><input id="ssNpay" inputmode="decimal" autocomplete="off" value="1.947"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="ssVatExc"><span>판매수수료율은 VAT 별도 표기값(×1.1)<br><small>공지 표기 2.73%·0.91%를 그대로 넣었다면 체크하세요. 정산 요율은 3%·1%예요.</small></span></label>
+  <p class="note" style="margin:6px 0 0">Npay 주문관리 수수료는 공식 표가 VAT 포함 금액이에요(2025-10-01 결제분부터). 두 칸 모두 직접 고쳐 쓸 수 있어요.</p>
+ </details>
+
+ <details id="cpDet">
+  <summary>쿠팡 요율 <span class="rate" id="cpSum"></span></summary>
+  <label for="cpCat">카테고리 프리셋(대분류 기본값)</label>
+  <select id="cpCat">
+   <option value="7.8">생활용품 · 7.8%</option>
+   <option value="7.8">가전디지털 · 7.8%</option>
+   <option value="9.6">뷰티 · 9.6%</option>
+   <option value="10.6">식품 · 10.6%</option>
+   <option value="10.5">패션 · 10.5%</option>
+   <option value="10.8">주방용품 · 10.8%</option>
+   <option value="10.8">가구·홈인테리어 · 10.8%</option>
+   <option value="10">출산·유아 · 10%</option>
+   <option value="10">자동차용품 · 10%</option>
+   <option value="10.8">스포츠·레저 · 10.8%</option>
+   <option value="10.8">완구·취미 · 10.8%</option>
+   <option value="10.8">반려동물 · 10.8%</option>
+   <option value="10.8">문구·사무용품 · 10.8%</option>
+   <option value="10.8">도서·음반 · 10.8%</option>
+   <option value="5">컴퓨터·태블릿PC · 5%</option>
+   <option value="4.5">모니터 · 4.5%</option>
+   <option value="5.8">쌀·잡곡 · 5.8%</option>
+   <option value="6.4">분유·기저귀 · 6.4%</option>
+   <option value="7.6">영양제(유아건강식품) · 7.6%</option>
+   <option value="10.9">면·라면 · 10.9%</option>
+   <option value="4">순금·골드바 · 4%</option>
+   <option value="custom">직접 입력</option>
+  </select>
+  <label for="cpRate">판매수수료율(%)</label>
+  <input id="cpRate" inputmode="decimal" autocomplete="off" value="7.8">
+  <label class="chk"><input type="checkbox" id="cpVatExc" checked><span>표기 요율은 VAT 별도 → ×1.1<br><small>쿠팡 공식 안내: 판매수수료·로켓그로스 물류비는 VAT 별도. VAT 포함 요율을 넣었다면 체크를 끄세요.</small></span></label>
+  <p class="note" style="margin:6px 0 2px">쿠팡 공개 카테고리 수수료표는 2019-11-25 기준이에요. 내 상품 요율은 쿠팡 윙(수수료 안내)에서 확인해 직접 고치세요.</p>
+  <p class="note" style="margin:6px 0 2px">로켓그로스 참고값(입출고비+배송비 최저 금액) — 누르면 택배·포장비 칸에 들어가요. 두 채널 비교에 같은 값이 들어가요.</p>
+  <div class="chips">
+   <button type="button" data-rg="1725">극소형 1,725원~</button>
+   <button type="button" data-rg="1900">소형 1,900원~</button>
+   <button type="button" data-rg="2750">중형 2,750원~</button>
+  </div>
+  <p class="note" style="margin:4px 0 0">보관비·반품 회수비·재입고비는 따로 붙어요(윙에서 확인).</p>
+ </details>
+
+ <details id="advDet">
+  <summary>상세 조건: 반품률·월 판매량·고객 부담 배송비·부가세 <span class="rate" id="advSum"></span></summary>
+  <div class="row2">
+   <div><label for="rr">반품·교환 손실률(%)</label><input id="rr" inputmode="decimal" autocomplete="off" value="0"></div>
+   <div><label for="qty">월 판매량(건)<br><small>서비스이용료 배분용</small></label><input id="qty" inputmode="numeric" autocomplete="off" value="50"></div>
+  </div>
+  <div class="row2">
+   <div><label for="custShip">고객 부담 배송비(원)<br><small>무료배송이면 0</small></label><input id="custShip" inputmode="numeric" autocomplete="off" value="0"></div>
+   <div><label for="vatMode">부가세 과세유형</label>
+    <select id="vatMode">
+     <option value="none">부가세 빼고 계산(기본)</option>
+     <option value="general">일반과세자 · 납부 부가세 추정</option>
+    </select></div>
+  </div>
+  <p class="note" style="margin:6px 0 0">간이과세자는 업종별 부가가치율로 부가세를 따로 내서 이 계산에 넣지 않았어요. 간이과세자라면 기본(부가세 빼고)으로 보세요. 일반과세자는 (매출 − 원가 − 배송 − 수수료 − 광고) ÷ 11을 납부세액으로 추정해요.</p>
+ </details>
+
+ <button type="button" class="go" id="go">두 채널 비교하기</button>
+ <button type="button" class="ex" id="ex">예시 넣기: 판매가 29,900원 · 원가 12,000원 · 택배 3,500원 · 광고 2,000원</button>
+ <div class="err" id="err" role="alert"></div>
+</div>
+
+<div id="res" class="hide" aria-live="polite">
+ <div class="hero" id="hero"><small id="hLbl">건당 더 남는 채널</small><strong id="hMain">-</strong><span id="hSub"></span></div>
+
+ <div class="card" style="padding:6px 10px">
+  <table class="cmp">
+   <thead><tr><th>항목</th><th class="n">스마트스토어</th><th class="n">쿠팡</th></tr></thead>
+   <tbody>
+    <tr><td>건당 순이익</td><td class="n big" id="kProfitSS"></td><td class="n big" id="kProfitCP"></td></tr>
+    <tr><td>마진율<small>순이익 ÷ 판매가</small></td><td class="n" id="kMarginSS"></td><td class="n" id="kMarginCP"></td></tr>
+    <tr><td>건당 수수료 합계</td><td class="n" id="kFeeSS"></td><td class="n" id="kFeeCP"></td></tr>
+    <tr><td>손익분기 판매가</td><td class="n" id="kBeSS"></td><td class="n" id="kBeCP"></td></tr>
+    <tr><td>손익분기 ROAS<small>이보다 낮으면 광고 손해</small></td><td class="n" id="kRoasSS"></td><td class="n" id="kRoasCP"></td></tr>
+    <tr><td>월 순이익<small id="kQtyNote"></small></td><td class="n" id="kMoSS"></td><td class="n" id="kMoCP"></td></tr>
+   </tbody>
+  </table>
+ </div>
+
+ <div class="card">
+  <p class="grp s" style="margin:0 0 4px">스마트스토어 <span class="note" id="barNoteSS"></span></p>
+  <div class="bar" id="barSS"></div><div class="legend" id="legSS"></div>
+  <p class="grp c" style="margin:14px 0 4px">쿠팡 <span class="note" id="barNoteCP"></span></p>
+  <div class="bar" id="barCP"></div><div class="legend" id="legCP"></div>
+  <p class="note" style="margin:8px 0 0">막대는 기대 매출(반품 반영)을 100%로 본 구성비예요. 비용이 매출을 넘으면 적자예요.</p>
+ </div>
+
+ <div class="card">
+  <table>
+   <thead><tr><th>건당 손익</th><th class="n">스마트스토어</th><th class="n">쿠팡</th></tr></thead>
+   <tbody>
+    <tr><td>기대 매출</td><td class="n" id="bSalesSS"></td><td class="n" id="bSalesCP"></td></tr>
+    <tr><td>− 판매수수료</td><td class="n" id="bFeePSS"></td><td class="n" id="bFeePCP"></td></tr>
+    <tr><td>− 주문관리(Npay)</td><td class="n" id="bFeeTSS"></td><td class="n" id="bFeeTCP"></td></tr>
+    <tr><td>− 서비스이용료 배분</td><td class="n" id="bSvcSS"></td><td class="n" id="bSvcCP"></td></tr>
+    <tr><td>− 원가</td><td class="n" id="bCogsSS"></td><td class="n" id="bCogsCP"></td></tr>
+    <tr><td>− 배송·포장</td><td class="n" id="bShipSS"></td><td class="n" id="bShipCP"></td></tr>
+    <tr><td>− 광고비</td><td class="n" id="bAdSS"></td><td class="n" id="bAdCP"></td></tr>
+    <tr><td>− 부가세(추정)</td><td class="n" id="bVatSS"></td><td class="n" id="bVatCP"></td></tr>
+    <tr><td><b>건당 순이익</b></td><td class="n" id="bProfitSS"></td><td class="n" id="bProfitCP"></td></tr>
+   </tbody>
+  </table>
+ </div>
+ <div class="warn" id="warn" style="display:none"></div>
+ <p class="note" id="base" style="margin:0 0 14px"></p>
+</div>
+
+<div class="cad" data-cad="1" style="clear:both;margin:32px auto;text-align:center;min-height:100px;max-width:100%;overflow:hidden"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6509151612765381" data-ad-slot="6939747476" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+
+<h2>이렇게 계산해요</h2>
+<div class="card">
+<ul class="lines" style="margin:0">
+ <li><b>기대 매출</b> = (판매가 + 고객 부담 배송비) × (1 − 반품률)</li>
+ <li><b>스마트스토어 수수료</b> = 판매가 × 판매수수료율(네이버 유입 3% · 마케팅 링크 1%, VAT 포함 정산 기준) + (판매가 + 고객 부담 배송비) × Npay 주문관리 수수료율(등급별 1.947~3.630%, VAT 포함)</li>
+ <li><b>쿠팡 수수료</b> = (판매가 + 고객 부담 배송비) × 카테고리 수수료율 × 1.1(VAT 별도) + 서비스이용료(배송비 제외 월 매출 100만 원 이상일 때 월 55,000원 ÷ 월 판매량)</li>
+ <li><b>원가</b> = 매입·제조 원가 × (1 − 반품률) · <b>배송·포장</b> = 택배·포장비 × (1 + 반품률)</li>
+ <li><b>광고비</b> = 건당 금액, 또는 판매가 × 100 ÷ ROAS(ROAS 400%면 판매가의 25%)</li>
+ <li><b>부가세(일반과세자 선택 시)</b> = (기대 매출 − 수수료 − 원가 − 배송 − 광고) ÷ 11, 0보다 작으면 0</li>
+ <li><b>건당 순이익</b> = 기대 매출 − 수수료 − 원가 − 배송 − 광고 − 부가세 · <b>마진율</b> = 건당 순이익 ÷ 판매가 × 100</li>
+ <li><b>손익분기 판매가</b> = 순이익이 0이 되는 판매가를 역산한 값이에요. 광고비를 ROAS로 넣으면 광고비도 판매가에 비례해 함께 움직여요.</li>
+ <li><b>손익분기 ROAS</b> = 판매가 ÷ (광고비를 0으로 둔 건당 이익) × 100. 실제 ROAS가 이보다 낮으면 광고비 때문에 손해예요.</li>
+ <li>반품 건은 매출·수수료·원가가 없었던 것으로 보고(회수 상품 재판매 가정), 회수 배송비를 택배·포장비와 같은 금액으로 한 번 더 뺐어요. 광고비는 반품 건에도 쓴 것으로 봤어요. 수수료·원가·배송·광고는 모두 VAT 포함 금액으로 봤어요.</li>
+</ul>
+</div>
+
+<div class="cad" data-cad="2" style="clear:both;margin:32px auto;text-align:center;min-height:100px;max-width:100%;overflow:hidden"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6509151612765381" data-ad-slot="6939747476" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+
+<h2>계산에 쓴 공식 요율 (2027-01-01 확인)</h2>
+<div class="card">
+<table>
+ <thead><tr><th>항목</th><th>기준</th></tr></thead>
+ <tbody>
+  <tr><td>스마트스토어 판매수수료</td><td>네이버 검색·쇼핑 유입 2.73%(VAT 별도 표기 → 정산 3%) · 마케팅 링크·네이버 광고 유입 0.91%(→ 정산 1%). 2025-06-02 결제분부터</td></tr>
+  <tr><td>Npay 주문관리 수수료(VAT 포함)</td><td>영세 1.947% · 중소1 2.563% · 중소2 2.728% · 중소3 3.003% · 일반 3.630%. 2025-10-01 결제분부터</td></tr>
+  <tr><td>쿠팡 판매수수료</td><td>카테고리별 4~10.9%, 고객 최종 결제가 기준. 공개 카테고리표 대분류 기본값: 생활용품·가전디지털 7.8% · 뷰티 9.6% · 패션 10.5% · 식품 10.6% · 주방·가구·반려·완구·문구·도서·스포츠 10.8% · 출산/유아·자동차용품 10%<span class="tag">표 2019-11-25 기준</span></td></tr>
+  <tr><td>쿠팡 수수료 VAT</td><td>VAT 별도 → ×1.1. 쿠팡 공식 안내 “판매 수수료, 로켓그로스 물류 처리 비용은 VAT는 모두 별도입니다.”</td></tr>
+  <tr><td>쿠팡 서비스이용료</td><td>배송비를 뺀 월 매출 100만 원 이상인 달에 월 1회 55,000원(VAT 포함), 미만이면 0원</td></tr>
+  <tr><td>로켓그로스 참고(최저 금액)</td><td>입출고비 극소형 600원~ · 소형 650원~ · 중형 1,250원~ / 배송비 극소형 1,125원~ · 소형 1,250원~ · 중형 1,500원~ (대형1 1,375원~·1,700원~, 대형2 1,375원~·2,900원~, 특대형 1,375원~·3,500원~)<span class="tag">최저 금액 예시</span></td></tr>
+ </tbody>
+</table>
+<p class="note" style="margin:8px 0 0">쿠팡 공개 카테고리 수수료표는 표 자체에 2019년 11월 25일 기준이라고 적혀 있어요. 내 상품에 실제 적용되는 요율은 쿠팡 윙(Wing) 수수료 안내와 스마트스토어센터 정산 내역에서 확인해 요율 칸에 직접 넣으세요. 광고비·반품 손실·택배비·보관비는 플랫폼이 정한 값이 아니라 판매자가 넣는 값이에요.</p>
+</div>
+
+<div class="cad" data-cad="3" style="clear:both;margin:32px auto;text-align:center;min-height:100px;max-width:100%;overflow:hidden"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6509151612765381" data-ad-slot="6939747476" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>스마트스토어 수수료는 왜 두 개인가요?</summary><p>2025년 6월 개편으로 판매수수료와 Npay 주문관리 수수료가 따로 붙어요. 판매수수료는 유입 경로에 따라 네이버 검색·쇼핑 유입 3%, 마케팅 링크·네이버 광고 유입 1%(VAT 포함 정산 기준)예요. Npay 주문관리 수수료는 국세청 신고 매출 등급에 따라 1.947%(영세)~3.630%(일반)이고 VAT가 포함된 요율이에요. 이 계산기는 판매수수료를 상품 금액에만, Npay 수수료를 결제 금액(배송비 포함)에 붙여 계산해요.</p></details>
+<details><summary>쿠팡 수수료에 부가세가 붙나요?</summary><p>네. 쿠팡 공식 안내가 판매수수료와 로켓그로스 물류비는 VAT 별도라고 적고 있어요. 그래서 카테고리 표기 요율에 ×1.1을 한 값을 기본으로 계산해요. VAT가 포함된 요율을 직접 넣었다면 요율 칸의 VAT 별도 체크를 끄세요.</p></details>
+<details><summary>월 서비스이용료 55,000원은 언제 붙나요?</summary><p>배송비를 뺀 월 매출이 100만 원 이상인 달에 월 1회 55,000원(VAT 포함)이 붙어요. 이 계산기는 월 판매량을 넣으면 55,000원 ÷ 월 판매량으로 건당 나눠 넣어요. 100만 원 미만이면 0원이에요.</p></details>
+<details><summary>손익분기 ROAS는 어떻게 읽나요?</summary><p>광고비를 0원으로 뒀을 때 건당 남는 돈과 판매가가 같아지는 ROAS예요. 예를 들어 손익분기 ROAS가 230%면 실제 광고 ROAS가 그보다 높아야 흑자예요. 광고비를 0원으로 둬도 손해인 조건이면 흑자가 되는 ROAS가 없다고 표시돼요.</p></details>
+<details><summary>반품률은 계산에 어떻게 들어가나요?</summary><p>판매한 건 중 반품률만큼은 매출·수수료·원가가 없었던 것으로 보고(회수한 상품은 다시 판다고 가정), 반품 회수 배송비를 택배·포장비와 같은 금액으로 한 번 더 빼요. 광고비는 반품 건에도 이미 쓴 것으로 봐요.</p></details>
+<details><summary>간이과세자도 쓸 수 있나요?</summary><p>네. 부가세 과세유형을 기본(부가세 빼고)으로 두고 보면 돼요. 간이과세자는 업종별 부가가치율로 부가세가 따로 매겨져 이 계산에 넣지 않았어요. 일반과세자만 납부 부가세를 (매출 − 원가 − 배송 − 수수료 − 광고) ÷ 11로 간략히 추정해 뺄 수 있어요.</p></details>
+<details><summary>쿠팡 로켓그로스를 쓰면 어떻게 넣나요?</summary><p>로켓그로스는 판매수수료가 판매자배송과 같고 입출고비·배송비가 따로 붙어요. 쿠팡 요율 칸 아래 로켓그로스 참고값 버튼은 입출고비+배송비 최저 금액을 택배·포장비 칸에 넣어 줘요. 보관비와 반품 회수비는 따로 확인해 더하세요. 이 값은 스마트스토어 비교에도 같이 들어가니 실제 스마트스토어 택배비와 다르면 따로 바꿔 비교해 보세요.</p></details>
+<details><summary>표시되는 순이익이 실제 통장 금액과 다른 이유는?</summary><p>수수료율은 공개 표와 공식 안내 기준이고 실제 요율은 스마트스토어센터·쿠팡 윙 정산 내역에 따라 달라요. 쿠팡 공개 카테고리 수수료표는 2019년 11월 25일 기준으로 표시돼 있어요. 내 계정 요율로 직접 고쳐 계산하세요.</p></details>
+
+<h2>계산 기준과 근거</h2>
+<div class="card note">
+<ul class="lines">
+ <li>스마트스토어 판매수수료 2.73%(표기)=정산 3%, 마케팅 0.91%=1% — <a href="https://help.sell.smartstore.naver.com/faq/content.help?faqId=15759" rel="noopener">네이버 스마트스토어 고객센터 판매수수료 정산 기준</a> (2025-06-02 결제분부터, 2027-01-01 확인)</li>
+ <li>Npay 주문관리 수수료 영세 1.947%~일반 3.630%(VAT 포함) — <a href="https://help.sell.smartstore.naver.com/faq/content.help?faqId=5004" rel="noopener">스마트스토어 고객센터 매출 규모에 따른 Npay 수수료 기준</a> (2025-10-01 결제분부터, 2027-01-01 확인)</li>
+ <li>쿠팡 판매수수료 4~10.9%, 고객 최종 결제가 기준, 서비스이용료 월 55,000원(VAT 포함) — <a href="https://marketplace.coupang.com/information-center/almyeon-alsurog-deo-joheun-kupang-susuryo-2" rel="noopener">쿠팡 마켓플레이스 수수료 안내</a> (2027-01-01 확인)</li>
+ <li>쿠팡 카테고리별 수수료표(대분류 기본값·소분류 예외) — <a href="https://cloud.mkt.coupang.com/Fee-Table" rel="noopener">쿠팡 카테고리별 판매 수수료표</a>. 표에 2019-11-25 기준이라고 적혀 있어요(2027-01-01 확인).</li>
+ <li>쿠팡 수수료 VAT 별도 — <a href="https://marketplace.coupang.com/mba/fulfillment" rel="noopener">쿠팡 마켓플레이스 “배송 방법 및 로켓그로스 비교”</a>: “판매 수수료, 로켓그로스 물류 처리 비용은 VAT는 모두 별도입니다.” (2027-01-01 확인)</li>
+ <li>로켓그로스 입출고비·배송비 최저 금액 — <a href="https://marketplace.coupang.com/rocket-growth" rel="noopener">쿠팡 로켓그로스 소개</a> (2027-01-01 확인). 카테고리·사이즈·판매가에 따라 실제 금액이 달라지고, 보관비(입고 후 30일 무료 등)·반품 회수비(월 20건 무료 등)는 따로 붙어요.</li>
+</ul>
+<p>기준일 2027-01-01. 계산 결과는 참고용이에요. 실제 정산 금액은 스마트스토어센터·쿠팡 윙 정산 내역이 기준이에요. 입력값은 이 브라우저 안에서만 계산되고 어디에도 저장되지 않아요.</p>
+</div>
+
+<div class="cad" data-cad="4" style="clear:both;margin:32px auto;text-align:center;min-height:100px;max-width:100%;overflow:hidden"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6509151612765381" data-ad-slot="6939747476" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+</main>
+<footer><a href="./">생활 계산기 모음</a> · <a href="./jeonse-vs-rent.html">전세대출 vs 월세 비교 계산기</a> · <a href="./weekly-holiday-pay.html">주휴수당 계산기</a> · <a href="./brokerage-fee-calculator.html">부동산 중개보수 계산기</a> · <a href="./severance-tax-calculator.html">퇴직금·퇴직소득세 계산기</a></footer>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"스마트스토어 수수료는 왜 두 개인가요?","acceptedAnswer":{"@type":"Answer","text":"2025년 6월 개편으로 판매수수료(유입 경로에 따라 3% 또는 1%, VAT 포함 정산 기준)와 Npay 주문관리 수수료(매출 등급별 1.947~3.630%, VAT 포함)가 따로 붙어요. 판매수수료는 상품 금액에만, Npay 수수료는 결제 금액(배송비 포함)에 붙여 계산해요."}},
+{"@type":"Question","name":"쿠팡 수수료에 부가세가 붙나요?","acceptedAnswer":{"@type":"Answer","text":"네. 쿠팡 공식 안내가 판매수수료와 로켓그로스 물류비는 VAT 별도라고 적고 있어요. 카테고리 표기 요율에 1.1을 곱한 값을 기본으로 계산하고, VAT 포함 요율을 넣었다면 요율 칸의 VAT 별도 체크를 끄면 돼요."}},
+{"@type":"Question","name":"월 서비스이용료 55,000원은 언제 붙나요?","acceptedAnswer":{"@type":"Answer","text":"배송비를 뺀 월 매출이 100만 원 이상인 달에 월 1회 55,000원(VAT 포함)이 붙어요. 월 판매량을 넣으면 55,000원을 월 판매량으로 나눠 건당 반영하고, 100만 원 미만이면 0원이에요."}},
+{"@type":"Question","name":"손익분기 ROAS는 어떻게 읽나요?","acceptedAnswer":{"@type":"Answer","text":"광고비를 0원으로 뒀을 때 건당 남는 돈과 판매가가 같아지는 ROAS예요. 실제 광고 ROAS가 이보다 높아야 흑자이고, 광고비를 0원으로 둬도 손해인 조건이면 흑자가 되는 ROAS가 없어요."}},
+{"@type":"Question","name":"반품률은 계산에 어떻게 들어가나요?","acceptedAnswer":{"@type":"Answer","text":"반품률만큼은 매출·수수료·원가가 없었던 것으로 보고, 반품 회수 배송비를 택배·포장비와 같은 금액으로 한 번 더 빼요. 광고비는 반품 건에도 이미 쓴 것으로 봐요."}},
+{"@type":"Question","name":"간이과세자도 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 부가세 과세유형을 기본(부가세 빼고)으로 두고 보면 돼요. 간이과세자는 업종별 부가가치율로 부가세가 따로 매겨져 이 계산에 넣지 않았어요."}},
+{"@type":"Question","name":"쿠팡 로켓그로스를 쓰면 어떻게 넣나요?","acceptedAnswer":{"@type":"Answer","text":"로켓그로스는 판매수수료가 판매자배송과 같고 입출고비·배송비가 따로 붙어요. 로켓그로스 참고값 버튼으로 입출고비와 배송비 최저 금액을 택배·포장비 칸에 넣고, 보관비와 반품 회수비는 따로 더하세요."}},
+{"@type":"Question","name":"표시되는 순이익이 실제 통장 금액과 다른 이유는?","acceptedAnswer":{"@type":"Answer","text":"수수료율은 공개 표와 공식 안내 기준이고 실제 요율은 스마트스토어센터·쿠팡 윙 정산 내역에 따라 달라요. 쿠팡 공개 카테고리 수수료표는 2019년 11월 25일 기준으로 표시돼 있어 내 계정 요율로 직접 고쳐 계산하는 게 정확해요."}}]}
+</script>
+<script>
+//<<SMC-ENGINE>>
+var SMC=(function(){
+ var SVC_FEE=55000,SVC_MIN=1000000;
+ function svcFor(price,qty){if(!(qty>0))return 0;return price*qty>=SVC_MIN?SVC_FEE/qty:0;}
+ function bePriceOf(p,rateP,rateT,svc){
+  var keep=1-p.returnRate/100;
+  var adK=p.adMode==='roas'?(p.roas>0?100/p.roas:0):0;
+  var adF=p.adMode==='roas'?0:p.adFixed;
+  var A=keep*(1-rateT/100-rateP/100)-adK;
+  var B=keep*(p.custShip||0)*(1-rateT/100)-keep*p.cost-p.ship*(1+p.returnRate/100)-adF-svc;
+  if(!(A>0))return null;
+  return -B/A;
+ }
+ function one(p,rateP,rateT,svc){
+  var rr=p.returnRate/100,keep=1-rr,P=p.price,F=p.custShip||0;
+  var sales=keep*(P+F);
+  var feeP=keep*P*rateP/100;
+  var feeT=keep*(P+F)*rateT/100;
+  var fees=feeP+feeT+svc;
+  var cogs=keep*p.cost;
+  var ship=p.ship*(1+rr);
+  var ad=p.adMode==='roas'?(p.roas>0?P*100/p.roas:0):p.adFixed;
+  var beforeVat=sales-fees-cogs-ship-ad;
+  var vat=p.vatMode==='general'?Math.max(0,beforeVat/11):0;
+  var profit=beforeVat-vat;
+  var allowAd=sales-fees-cogs-ship;
+  return {sales:sales,feeP:feeP,feeT:feeT,svc:svc,fees:fees,cogs:cogs,ship:ship,ad:ad,beforeVat:beforeVat,vat:vat,profit:profit,margin:P>0?profit/P*100:0,allowAd:allowAd,beRoas:allowAd>0?P/allowAd*100:null};
+ }
+ function calc(p){
+  var q=p.qty||0;
+  var q2={price:p.price,cost:p.cost,ship:p.ship,custShip:p.custShip||0,adMode:p.adMode,adFixed:p.adFixed||0,roas:p.roas||0,returnRate:p.returnRate||0,vatMode:p.vatMode||'none'};
+  var ssMul=p.ss.vatExc?1.1:1,cpMul=p.cp.vatExc?1.1:1;
+  var ssRateP=p.ss.saleRate*ssMul,ssRateT=p.ss.npayRate,cpRate=p.cp.rate*cpMul;
+  var ss=one(q2,ssRateP,ssRateT,0);
+  var cpSvc=svcFor(q2.price,q);
+  var cp=one(q2,0,cpRate,cpSvc);
+  ss.rateP=ssRateP;ss.rateT=ssRateT;
+  cp.rateP=0;cp.rateT=cpRate;
+  ss.bePrice=bePriceOf(q2,ssRateP,ssRateT,0);
+  var withSvc=q>0?bePriceOf(q2,0,cpRate,SVC_FEE/q):null;
+  cp.bePrice=(withSvc!==null&&q>0&&withSvc*q>=SVC_MIN)?withSvc:bePriceOf(q2,0,cpRate,0);
+  return {ss:ss,cp:cp,qty:q,diff:ss.profit-cp.profit,cpSvc:cpSvc,cpServiceApplied:cpSvc>0};
+ }
+ return {calc:calc,svcFor:svcFor,SVC_FEE:SVC_FEE,SVC_MIN:SVC_MIN};
+})();
+if(typeof module!=='undefined')module.exports=SMC;
+//<<END-SMC-ENGINE>>
+</script>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ function num(el){return parseInt(String(el.value).replace(/[^0-9]/g,''),10)||0}
+ function dec(el){var v=parseFloat(String(el.value).replace(/[^0-9.]/g,''));return isNaN(v)?0:v}
+ function grp(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+ function won(n){var r=Math.round(n);return (r<0?'-':'')+grp(Math.abs(r))+'원'}
+ function pct(n){return (Math.round(n*10)/10).toFixed(1)+'%'}
+ function intFmt(el){el.addEventListener('input',function(){var v=num(el);el.value=v?grp(v):''})}
+ ['price','cost','ship','adFixed','qty','custShip'].forEach(function(id){intFmt($(id))});
+
+ function readParams(){
+  return {price:num($('price')),cost:num($('cost')),ship:num($('ship')),custShip:num($('custShip')),
+   adMode:$('adMode').value,adFixed:num($('adFixed')),roas:dec($('roas')),
+   returnRate:dec($('rr')),qty:num($('qty')),vatMode:$('vatMode').value,
+   ss:{saleRate:dec($('ssSale')),npayRate:dec($('ssNpay')),vatExc:$('ssVatExc').checked},
+   cp:{rate:dec($('cpRate')),vatExc:$('cpVatExc').checked}};
+ }
+ function toggleAd(){
+  var r=$('adMode').value==='roas';
+  $('adFixedWrap').style.display=r?'none':'block';
+  $('roasWrap').style.display=r?'block':'none';
+ }
+ function syncCat(){
+  var v=dec($('cpRate')),sel=$('cpCat'),found='custom';
+  for(var i=0;i<sel.options.length;i++){var o=sel.options[i];if(o.value!=='custom'&&Math.abs(parseFloat(o.value)-v)<0.0001){found=o.value;break;}}
+  sel.value=found;
+ }
+ $('ssGrade').addEventListener('change',function(){$('ssNpay').value=this.value;recalc();});
+ $('ssFlow').addEventListener('change',function(){$('ssSale').value=this.value==='naver'?'3':'1';$('ssVatExc').checked=false;recalc();});
+ $('cpCat').addEventListener('change',function(){if(this.value!=='custom')$('cpRate').value=this.value;recalc();});
+ $('cpRate').addEventListener('input',function(){syncCat();});
+ $('adMode').addEventListener('change',function(){toggleAd();recalc();});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-rg]'),function(b){b.addEventListener('click',function(){$('ship').value=grp(Number(this.getAttribute('data-rg')));recalc();});});
+ $('calc').addEventListener('input',function(){recalc();});
+ $('calc').addEventListener('change',function(){recalc();});
+ $('go').addEventListener('click',function(){recalc(true);});
+ $('ex').addEventListener('click',function(){fillExample();recalc(true);});
+
+ function fillExample(){
+  $('price').value='29,900';$('cost').value='12,000';$('ship').value='3,500';
+  $('adMode').value='fixed';$('adFixed').value='2,000';$('roas').value='400';
+  $('ssGrade').value='1.947';$('ssFlow').value='naver';$('ssSale').value='3';$('ssNpay').value='1.947';$('ssVatExc').checked=false;
+  $('cpCat').value='7.8';$('cpRate').value='7.8';$('cpVatExc').checked=true;
+  $('rr').value='0';$('qty').value='50';$('custShip').value='0';$('vatMode').value='none';
+  toggleAd();
+ }
+
+ var COLORS={cogs:'#94a3b8',ship:'#f59e0b',fees:'#ef4444',ad:'#8b5cf6',vat:'#64748b',profit:'#0e9f6e'};
+ function renderBar(barId,legId,noteId,ch){
+  var base=ch.sales>0?ch.sales:1;
+  var parts=[['원가',ch.cogs,COLORS.cogs],['배송',ch.ship,COLORS.ship],['수수료',ch.fees,COLORS.fees],['광고',ch.ad,COLORS.ad],['부가세',ch.vat,COLORS.vat],['순이익',Math.max(0,ch.profit),COLORS.profit]];
+  var bar=$(barId),leg=$(legId),html=[],legHtml=[];
+  parts.forEach(function(pt){
+   if(pt[1]<=0)return;
+   var w=pt[1]/base*100;
+   html.push('<i style="width:'+w.toFixed(2)+'%;background:'+pt[2]+'" title="'+pt[0]+' '+won(pt[1])+'"></i>');
+   legHtml.push('<span><b style="background:'+pt[2]+'"></b>'+pt[0]+' '+won(pt[1])+'</span>');
+  });
+  bar.innerHTML=html.join('');
+  leg.innerHTML=legHtml.join('');
+  $(noteId).textContent=ch.profit<0?'· 비용이 매출보다 커요(적자)':'· 매출 대비 순이익 '+pct(ch.profit/base*100);
+ }
+ function beText(v){if(v===null)return '계산 불가';if(v<=0)return '0원 이하';return won(v)}
+ function roasText(v){if(v===null)return '광고 0원도 적자';return grp(Math.round(v))+'%'}
+
+ function recalc(scroll){
+  toggleAd();syncCat();
+  var p=readParams();
+  var ssEff=p.ss.saleRate*(p.ss.vatExc?1.1:1);
+  var cpEff=p.cp.rate*(p.cp.vatExc?1.1:1);
+  $('ssSum').textContent='판매 '+ssEff.toFixed(2)+'% + Npay '+p.ss.npayRate.toFixed(3)+'%';
+  $('cpSum').textContent='판매 '+cpEff.toFixed(2)+'%'+(p.cp.vatExc?' (VAT 별도 ×1.1)':' (VAT 포함)');
+  $('advSum').textContent='반품 '+p.returnRate+'% · 월 '+grp(p.qty)+'건'+(p.vatMode==='general'?' · 일반과세 추정':'');
+
+  var err='';
+  if(p.price<100)err='판매가를 원 단위로 넣어 주세요.';
+  else if(p.cost<0||p.ship<0||p.custShip<0||p.adFixed<0)err='금액은 0원 이상으로 넣어 주세요.';
+  else if(p.adMode==='roas'&&!(p.roas>0))err='광고 ROAS를 % 단위로 넣어 주세요(예: 400).';
+  else if(p.ss.saleRate<0||p.ss.saleRate>50||p.ss.npayRate<0||p.ss.npayRate>50||p.cp.rate<0||p.cp.rate>50)err='수수료율을 % 단위로 넣어 주세요(예: 7.8).';
+  else if(p.returnRate<0||p.returnRate>=100)err='반품률은 0~99% 사이로 넣어 주세요.';
+  if(err){$('err').textContent=err;$('res').classList.add('hide');return}
+  $('err').textContent='';
+
+  var r=SMC.calc(p),ss=r.ss,cp=r.cp,q=r.qty;
+  var diff=ss.profit-cp.profit;
+  var h=$('hero');
+  if(Math.abs(diff)<1){h.className='hero same';$('hLbl').textContent='건당 순이익';$('hMain').textContent='두 채널이 거의 같아요';}
+  else if(diff>0){h.className='hero';$('hLbl').textContent='스마트스토어가 건당 더 남아요';$('hMain').textContent=won(Math.abs(diff));}
+  else{h.className='hero cp';$('hLbl').textContent='쿠팡이 건당 더 남아요';$('hMain').textContent=won(Math.abs(diff));}
+  $('hSub').textContent='건당 순이익 스마트스토어 '+won(ss.profit)+' · 쿠팡 '+won(cp.profit);
+
+  $('kProfitSS').textContent=won(ss.profit);
+  $('kProfitCP').textContent=won(cp.profit);
+  $('kProfitSS').className='n big'+(ss.profit>=cp.profit?' win':'');
+  $('kProfitCP').className='n big'+(cp.profit>=ss.profit?' win':'');
+  $('kMarginSS').textContent=pct(ss.margin);
+  $('kMarginCP').textContent=pct(cp.margin);
+  $('kFeeSS').textContent=won(ss.fees);
+  $('kFeeCP').textContent=won(cp.fees);
+  $('kBeSS').textContent=beText(ss.bePrice);
+  $('kBeCP').textContent=beText(cp.bePrice);
+  $('kRoasSS').textContent=roasText(ss.beRoas);
+  $('kRoasCP').textContent=roasText(cp.beRoas);
+  $('kQtyNote').textContent=q>0?'월 '+grp(q)+'건 기준':'월 판매량을 넣으면 계산돼요';
+  $('kMoSS').textContent=q>0?won(ss.profit*q):'—';
+  $('kMoCP').textContent=q>0?won(cp.profit*q):'—';
+
+  renderBar('barSS','legSS','barNoteSS',ss);
+  renderBar('barCP','legCP','barNoteCP',cp);
+
+  $('bSalesSS').textContent=won(ss.sales);$('bSalesCP').textContent=won(cp.sales);
+  $('bFeePSS').textContent=won(ss.feeP);$('bFeePCP').textContent=won(cp.feeT);
+  $('bFeeTSS').textContent=won(ss.feeT);$('bFeeTCP').textContent='—';
+  $('bSvcSS').textContent='—';$('bSvcCP').textContent=cp.svc>0?won(cp.svc):'—';
+  $('bCogsSS').textContent=won(ss.cogs);$('bCogsCP').textContent=won(cp.cogs);
+  $('bShipSS').textContent=won(ss.ship);$('bShipCP').textContent=won(cp.ship);
+  $('bAdSS').textContent=won(ss.ad);$('bAdCP').textContent=won(cp.ad);
+  $('bVatSS').textContent=ss.vat>0?won(ss.vat):'—';$('bVatCP').textContent=cp.vat>0?won(cp.vat):'—';
+  $('bProfitSS').textContent=won(ss.profit);$('bProfitCP').textContent=won(cp.profit);
+
+  var w=[];
+  if(q>0&&p.price*q>=SMC.SVC_MIN)w.push('쿠팡 월 매출(배송비 제외) '+won(p.price*q)+' 기준으로 월 서비스이용료 55,000원을 '+grp(q)+'건에 나눠 건당 '+won(SMC.SVC_FEE/q)+'을 뺐어요.');
+  else if(q>0)w.push('쿠팡 월 매출(배송비 제외) '+won(p.price*q)+'은 100만 원 미만이라 서비스이용료를 넣지 않았어요.');
+  else w.push('월 판매량이 0건이라 쿠팡 서비스이용료를 건당으로 나누지 않았어요.');
+  if(p.ss.vatExc)w.push('스마트스토어 판매수수료율을 VAT 별도 표기값으로 보고 ×1.1 했어요.');
+  if(p.cp.vatExc)w.push('쿠팡 판매수수료율은 VAT 별도(×1.1)로 계산했어요. 공식 안내 기준이지만 내 계정 요율은 쿠팡 윙에서 확인하세요.');
+  if(p.adMode==='roas')w.push('광고비는 판매가 × 100 ÷ ROAS로 계산했어요(ROAS '+p.roas+'% → 판매가의 '+pct(100/p.roas*100)+').');
+  if(p.returnRate>0)w.push('반품률 '+p.returnRate+'%: 반품 건은 매출·수수료·원가가 없는 것으로 보고, 회수 배송비(택배·포장비와 같은 금액)를 건당 한 번 더 뺐어요.');
+  if(p.vatMode==='general')w.push('일반과세자 부가세는 (매출 − 원가 − 배송 − 수수료 − 광고) ÷ 11로 추정했어요. 원가·비용이 모두 부가세 포함이고 매입세액 공제된다는 가정이에요.');
+  if(ss.profit<0)w.push('스마트스토어는 이 조건에서 건당 '+won(-ss.profit)+' 손해예요.');
+  if(cp.profit<0)w.push('쿠팡은 이 조건에서 건당 '+won(-cp.profit)+' 손해예요.');
+  if(ss.bePrice===null)w.push('스마트스토어는 수수료율·광고비 비율이 판매가의 100%에 가까워 손익분기 판매가를 계산할 수 없어요.');
+  if(cp.bePrice===null)w.push('쿠팡은 수수료율·광고비 비율이 판매가의 100%에 가까워 손익분기 판매가를 계산할 수 없어요.');
+  $('warn').style.display=w.length?'':'none';
+  $('warn').innerHTML=w.join('<br>');
+
+  $('base').textContent='적용 요율 — 스마트스토어: 판매수수료 '+ss.rateP.toFixed(2)+'% + Npay '+ss.rateT.toFixed(3)+'% = '+(ss.rateP+ss.rateT).toFixed(2)+'% · 쿠팡: 판매수수료 '+cp.rateT.toFixed(2)+'%'+(p.cp.vatExc?' (표기 '+p.cp.rate+'% × 1.1 VAT 별도)':'')+' · 확인 기준일 2027-01-01 · 결과는 참고용, 실제 정산은 각 판매자센터 기준이에요.';
+
+  $('res').classList.remove('hide');
+  if(scroll)$('res').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ fillExample();
+ recalc();
+})();
+</script>
+</body>
+</html>
